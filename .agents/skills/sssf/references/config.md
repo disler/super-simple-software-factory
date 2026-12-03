@@ -58,6 +58,16 @@ agents:
 | `db` | path | SQLite trace db. `tracer.py` writes it directly; the visualizer polls it. Default `adws/adw_data/sssf.db`. |
 | `poll_ms` | int | Visualizer live-poll cadence in ms. History uses the same queries, lazy-paged. Default `500`. |
 
+### `quality`
+
+Optional real commands for the deterministic quality blocks, each an argv list. A block set here replaces its placeholder in `adw_modules/quality.py`; unset blocks keep the placeholder. Use it when the factory runs from a config outside the repo rather than a stamped `adws/`.
+
+```yaml
+quality:
+  test: [npm, test]
+  lint: [npm, run, lint]
+```
+
 ### `agents[]`
 
 | Field | Required | Meaning |

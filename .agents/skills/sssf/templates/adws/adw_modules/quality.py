@@ -13,7 +13,8 @@ deciding.
 ║  runner, and a wrong-but-plausible command that silently passes is worse      ║
 ║  than one that says so out loud.                                             ║
 ║                                                                              ║
-║  For each block you want: swap `_placeholder(...)` for the real argv, e.g.    ║
+║  Or set them in config: `quality: {test: [uv, run, pytest, -q]}` overrides    ║
+║  a block without editing this file. Else swap `_placeholder(...)` below, e.g. ║
 ║      argv=["bun", "test", "apps/web/server.test.ts"]                         ║
 ║      argv=["uv", "run", "pytest", "-q"]                                      ║
 ║      argv=["npm", "run", "lint"]                                             ║
@@ -50,6 +51,11 @@ def _placeholder(name: str) -> list[str]:
     """A command that does nothing and admits it. Replace every call to this."""
     return ["echo", f"PLACEHOLDER {name}: edit adws/adw_modules/quality.py and "
                     f"replace this echo with the real {name} command"]
+
+
+def _command(run, name: str) -> list[str]:
+    """The configured argv for this block (config `quality.<name>`), else the placeholder."""
+    return getattr(run.cfg.quality, name) or _placeholder(name)
 
 
 def _check_dir(run, name: str) -> Path:
@@ -141,7 +147,7 @@ def test(run) -> QualityCheckResult:
         name="test",
         area="backend",
         operation="build",
-        argv=_placeholder("test"),        # e.g. ["bun", "test"] or ["uv", "run", "pytest", "-q"]
+        argv=_command(run, "test"),        # e.g. ["bun", "test"] or ["uv", "run", "pytest", "-q"]
         timeout_seconds=600,
     ), run)
 
@@ -151,7 +157,7 @@ def lint(run) -> QualityCheckResult:
         name="lint",
         area="backend",
         operation="lint",
-        argv=_placeholder("lint"),        # e.g. ["bun", "x", "oxlint@1.36.0", "src"]
+        argv=_command(run, "lint"),        # e.g. ["bun", "x", "oxlint@1.36.0", "src"]
     ), run)
 
 
@@ -160,7 +166,7 @@ def typecheck(run) -> QualityCheckResult:
         name="typecheck",
         area="backend",
         operation="typecheck",
-        argv=_placeholder("typecheck"),   # e.g. ["bun", "x", "tsc", "--noEmit"]
+        argv=_command(run, "typecheck"),   # e.g. ["bun", "x", "tsc", "--noEmit"]
     ), run)
 
 
@@ -170,7 +176,7 @@ def build(run) -> QualityCheckResult:
         name="build",
         area="backend",
         operation="build",
-        argv=_placeholder("build"),       # e.g. ["bun", "build", "src/index.ts", "--outdir", str(output_dir)]
+        argv=_command(run, "build"),       # e.g. ["bun", "build", "src/index.ts", "--outdir", str(output_dir)]
     ), run)
 
 

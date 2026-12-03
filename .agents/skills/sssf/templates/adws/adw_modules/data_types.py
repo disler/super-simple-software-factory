@@ -343,9 +343,21 @@ class ObservabilityConfig(BaseModel):
     poll_ms: int = 500
 
 
+class QualityCommands(BaseModel):
+    """Real commands for the quality blocks, as argv lists. Each one set here replaces
+    that block's placeholder in quality.py, so a repo driven by an external config
+    (not a stamped one) can still run its own suite."""
+
+    test: Optional[list[str]] = None
+    lint: Optional[list[str]] = None
+    typecheck: Optional[list[str]] = None
+    build: Optional[list[str]] = None
+
+
 class SSSFConfig(BaseModel):
     defaults: ConfigDefaults = Field(default_factory=ConfigDefaults)
     observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
+    quality: QualityCommands = Field(default_factory=QualityCommands)
     agents: list[AgentConfig] = Field(default_factory=list)
 
 
